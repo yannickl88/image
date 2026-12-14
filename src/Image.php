@@ -16,10 +16,10 @@ class Image
     public const ORIENTATION_LANDSCAPE = 1;
     public const ORIENTATION_PORTRAIT = 2;
 
-    private $resource;
-    private $imageWidth;
-    private $imageHeight;
-    private $quality;
+    private \GdImage $resource;
+    private ?int $imageWidth = null;
+    private ?int $imageHeight = null;
+    private ?int $quality;
 
     /**
      * Create an image based on a file.
@@ -64,29 +64,16 @@ class Image
         return new Image($image);
     }
 
-    /**
-     * @param resource $resource
-     * @param int|null $quality
-     */
-    private function __construct($resource, ?int $quality = null)
+    private function __construct(\GdImage $resource, ?int $quality = null)
     {
         $this->resource = $resource;
         $this->quality = $quality;
 
-        if (self::isGdResource($this->resource)) {
-            // Ensure we have the right palatte
-            imagepalettetotruecolor($this->resource);
-            // Enable alpha blending
-            imagealphablending($this->resource, false);
-            imagesavealpha($this->resource, true);
-        }
-    }
-
-    public function __destruct()
-    {
-        if (self::isGdResource($this->resource)) {
-            imagedestroy($this->resource);
-        }
+        // Ensure we have the right palette
+        imagepalettetotruecolor($this->resource);
+        // Enable alpha blending
+        imagealphablending($this->resource, false);
+        imagesavealpha($this->resource, true);
     }
 
     /**
@@ -271,13 +258,19 @@ class Image
         }
 
         try {
-            $new = new Image(@imagecreatetruecolor($target[2], $target[3]), $this->quality);
+            $resource = @imagecreatetruecolor($target[2], $target[3]);
         } catch (\ValueError $e) {
             throw new ImageException('Cannot resample image.', 0, $e);
         }
 
+        if (false === $resource) {
+            throw new ImageException('Cannot resample image.');
+        }
+
+        $new = new Image($resource, $this->quality);
+
         // apply transformation
-        if (!self::isGdResource($new->resource) || false === @imagecopyresampled(
+        if (false === @imagecopyresampled(
             $new->resource,
             $this->resource,
             $target[0],
@@ -345,14 +338,5 @@ class Image
         $extension = substr($filename, $pos);
 
         file_put_contents($filename, $this->data($extension));
-    }
-
-    private static function isGdResource($resource): bool
-    {
-        if (class_exists(\GdImage::class) && $resource instanceof \GdImage) {
-            return true;
-        }
-
-        return is_resource($resource);
     }
 }

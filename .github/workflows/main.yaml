@@ -7,14 +7,16 @@ jobs:
         runs-on: ubuntu-latest
 
         strategy:
+            fail-fast: false
             matrix:
-                php-versions: ['7.2', '7.3', '7.4', '8.0']
+                php-versions: ['8.2', '8.3', '8.4', '8.5', '8.6']
         name: PHP ${{ matrix.php-versions }}
         steps:
-            -   uses: actions/checkout@v2
+            -   uses: actions/checkout@v5
             -   uses: shivammathur/setup-php@v2
                 with:
                     php-version: ${{ matrix.php-versions }}
+                    extensions: gd
             -   name: Get composer cache directory
                 id: composer-cache
                 run: |
@@ -25,6 +27,7 @@ jobs:
                     key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
                     restore-keys: ${{ runner.os }}-composer-
             -   name: composer install
-                run: composer install --no-progress --prefer-dist --optimize-autoloader
+                # Psalm caps its PHP version, only ignore the upper bounds so new PHP versions can be tested.
+                run: composer install --no-progress --prefer-dist --optimize-autoloader --ignore-platform-req=php+
             -   name: phpunit
                 run: php vendor/bin/phpunit

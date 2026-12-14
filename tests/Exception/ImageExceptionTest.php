@@ -1,11 +1,10 @@
 <?php
 namespace Yannickl88\Image\Exception;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \Yannickl88\Image\Exception\ImageException
- */
+#[CoversClass(ImageException::class)]
 class ImageExceptionTest extends TestCase
 {
     public function testGeneric()
