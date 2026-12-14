@@ -19,7 +19,7 @@ class Image
     private \GdImage $resource;
     private ?int $imageWidth = null;
     private ?int $imageHeight = null;
-    private ?int $quality;
+    private ?float $quality;
 
     /**
      * Create an image based on a file.
@@ -64,7 +64,7 @@ class Image
         return new Image($image);
     }
 
-    private function __construct(\GdImage $resource, ?int $quality = null)
+    private function __construct(\GdImage $resource, ?float $quality = null)
     {
         $this->resource = $resource;
         $this->quality = $quality;
@@ -162,8 +162,6 @@ class Image
             throw new \InvalidArgumentException('Quality must be a value between 0 and 1.');
         }
 
-        $real_quality = (int) round(9 - ($quality * 9.0));
-
         $copy = imagecreatetruecolor($this->width(), $this->height());
 
         // Enable alpha blending
@@ -172,7 +170,7 @@ class Image
 
         imagecopy($copy, $this->resource, 0, 0, 0, 0, $this->imageWidth, $this->imageHeight);
 
-        return new self($copy, $real_quality);
+        return new self($copy, $quality);
     }
 
     /**
@@ -301,9 +299,12 @@ class Image
 
         try {
             if ($extension === '.png') {
-                imagepng($this->resource, null, $this->quality ?? -1);
+                // PNG is lossless, so this is the compression level: 0 (none) to 9 (max), or -1 for the default.
+                $compression = null === $this->quality ? -1 : (int) round(9 - ($this->quality * 9.0));
+
+                imagepng($this->resource, null, $compression);
             } else if ($extension === '.webp' && function_exists('imagewebp')) {
-                imagewebp($this->resource, null, (int) round((($this->quality ?? 7.2) / 9.0) * 100));
+                imagewebp($this->resource, null, (int) round(($this->quality ?? 0.8) * 100));
             } else {
                 $supported = ['.png'];
 
