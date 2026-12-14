@@ -1,15 +1,15 @@
 <?php
 namespace Yannickl88\Image;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Yannickl88\Image\Exception\FileNotFoundException;
 use Yannickl88\Image\Exception\ImageException;
 use Yannickl88\Image\Exception\UnsupportedExtensionException;
 
-/**
- * @covers \Yannickl88\Image\Image
- */
+#[CoversClass(Image::class)]
 class ImageTest extends TestCase
 {
     private static $output_dir;
@@ -19,7 +19,7 @@ class ImageTest extends TestCase
         self::$output_dir = __DIR__ . '/' . uniqid('out_', false);
     }
 
-    public function allFilesProvider()
+    public static function allFilesProvider(): array
     {
         return [
             [Image::class, __DIR__ . '/resources/image1.gif'],
@@ -30,7 +30,7 @@ class ImageTest extends TestCase
         ];
     }
 
-    public function orientationProvider()
+    public static function orientationProvider(): array
     {
         return [
             [Image::ORIENTATION_LANDSCAPE, __DIR__ . '/resources/image1.gif'],
@@ -41,7 +41,7 @@ class ImageTest extends TestCase
         ];
     }
 
-    public function fitProvider(): array
+    public static function fitProvider(): array
     {
         return [
             [[0, 0, 100, 69], false, __DIR__ . '/resources/image1.gif'],
@@ -65,9 +65,7 @@ class ImageTest extends TestCase
         $fs->remove(self::$output_dir);
     }
 
-    /**
-     * @dataProvider allFilesProvider
-     */
+    #[DataProvider('allFilesProvider')]
     public function testFromFile(string $expected_class, string $filename): void
     {
         self::assertInstanceOf($expected_class, Image::fromFile($filename));
@@ -121,9 +119,7 @@ class ImageTest extends TestCase
         $image->save(self::$output_dir . '/foo.test');
     }
 
-    /**
-     * @dataProvider orientationProvider
-     */
+    #[DataProvider('orientationProvider')]
     public function testOrientation(int $expected, string $filename): void
     {
         $image = Image::fromFile($filename);
@@ -131,9 +127,7 @@ class ImageTest extends TestCase
         self::assertSame($expected, $image->orientation());
     }
 
-    /**
-     * @dataProvider fitProvider
-     */
+    #[DataProvider('fitProvider')]
     public function testFit(array $expected_rect, bool $exact, string $filename): void
     {
         $image = Image::fromFile($filename);
@@ -205,9 +199,7 @@ class ImageTest extends TestCase
         $image->sampleTo([0, 0, 1, 1], [0, 0, 0, 0]);
     }
 
-    /**
-     * @dataProvider invalidQualityProvider
-     */
+    #[DataProvider('invalidQualityProvider')]
     public function testQualityInvalid(int $quality): void
     {
         $image = Image::fromFile(__DIR__ . '/resources/image2.png');
@@ -216,7 +208,7 @@ class ImageTest extends TestCase
         $image->quality($quality);
     }
 
-    public function invalidQualityProvider()
+    public static function invalidQualityProvider(): array
     {
         return [
             [-1],
@@ -232,22 +224,14 @@ class ImageTest extends TestCase
         self::assertSame(127, $image->color(0, 0)[3]);
         self::assertSame(0, $image->color(50, 50)[3]);
 
-        try {
-            $res = imagecreatefromstring($image->data('.png'));
+        $res = imagecreatefromstring($image->data('.png'));
 
-            self::assertSame(127, imagecolorsforindex($res, imagecolorat($res, 0, 0))['alpha']);
-            self::assertSame(0, imagecolorsforindex($res, imagecolorat($res, 50, 50))['alpha']);
-        } finally {
-            imagedestroy($res);
-        }
+        self::assertSame(127, imagecolorsforindex($res, imagecolorat($res, 0, 0))['alpha']);
+        self::assertSame(0, imagecolorsforindex($res, imagecolorat($res, 50, 50))['alpha']);
 
-        try {
-            $res = imagecreatefromstring($image->resize(50, 50)->data('.png'));
+        $res = imagecreatefromstring($image->resize(50, 50)->data('.png'));
 
-            self::assertSame(127, imagecolorsforindex($res, imagecolorat($res, 0, 0))['alpha']);
-            self::assertSame(0, imagecolorsforindex($res, imagecolorat($res, 25, 25))['alpha']);
-        } finally {
-            imagedestroy($res);
-        }
+        self::assertSame(127, imagecolorsforindex($res, imagecolorat($res, 0, 0))['alpha']);
+        self::assertSame(0, imagecolorsforindex($res, imagecolorat($res, 25, 25))['alpha']);
     }
 }

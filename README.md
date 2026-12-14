@@ -3,7 +3,7 @@ Easy reading, transforming and writing image files using PHP
 
 [![Latest Version](http://img.shields.io/packagist/v/yannickl88/image.svg?style=flat-square)](https://github.com/yannickl88/image/releases)
 [![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](https://github.com/yannickl88/image)
-[![Build Status](https://img.shields.io/travis/yannickl88/image/master.svg?style=flat-square)](https://travis-ci.org/yannickl88/image)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/yannickl88/image/main.yaml?branch=master&style=flat-square)](https://github.com/yannickl88/image/actions/workflows/main.yaml)
 
 Library for reading, transforming and writing image files.
 
@@ -72,5 +72,6 @@ See [Migration Guide](MIGRATION.md).
 
 Installation
 ------------
+* Requires PHP 8.2 or higher with the `gd` extension.
 * `$ composer require yannickl88/image`
 * This library follows [semantic versioning](http://semver.org/) strictly.
