@@ -217,6 +217,31 @@ class ImageTest extends TestCase
         ];
     }
 
+    public function testQualityWebp(): void
+    {
+        if (!function_exists('imagewebp')) {
+            $this->markTestSkipped('No webp support from current PHP version.');
+        }
+
+        $image = Image::fromFile(__DIR__ . '/resources/image3.jpg');
+
+        $low = strlen($image->quality(0)->data('.webp'));
+        $medium = strlen($image->quality(0.5)->data('.webp'));
+        $high = strlen($image->quality(1)->data('.webp'));
+
+        self::assertLessThan($medium, $low);
+        self::assertLessThan($high, $medium);
+
+        // Without an explicit quality, 0.8 is used.
+        self::assertSame($image->quality(0.8)->data('.webp'), $image->data('.webp'));
+
+        // The quality must be kept when transforming the image.
+        self::assertLessThan(
+            strlen($image->quality(1)->resize(100, 100)->data('.webp')),
+            strlen($image->quality(0)->resize(100, 100)->data('.webp'))
+        );
+    }
+
     public function testTransparency(): void
     {
         $image = Image::fromFile(__DIR__ . '/resources/image8.png');
